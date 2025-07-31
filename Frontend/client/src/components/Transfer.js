@@ -5,8 +5,8 @@ import 'bootstrap-icons/font/bootstrap-icons.css';
 const TransferMoney = () => {
   const [form, setForm] = useState({
     recipientAccountNumber: '',
+    pin: '',
     amount: '',
-    pinNumber: '',
     description: '',
   });
 
@@ -20,20 +20,37 @@ const TransferMoney = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setMessage('');
 
     try {
-      // Replace with your actual backend endpoint
-      await axios.post('http://localhost:8080/transfer', form);
-      setMessage('✅ Money transferred successfully!');
+      const transferRequest = {
+        recipientAccountNumber: form.recipientAccountNumber,
+        pin: form.pin,
+        amount: parseFloat(form.amount),
+        description: form.description || 'Transfer transaction'
+      };
+
+      // Send transfer request to backend
+      const response = await axios.post('http://localhost:8080/api/transactions/transfer', transferRequest);
+
+      setMessage(`Money transferred successfully! Transaction ID: ${response.data.transactionId}`);
       setForm({
         recipientAccountNumber: '',
+        pin: '',
         amount: '',
-        pinNumber: '',
         description: '',
       });
     } catch (err) {
-      console.error(err);
-      setMessage('❌ Error transferring money.');
+      let errorMessage = 'Error transferring money.';
+      if (err.response) {
+        errorMessage = err.response.data?.error ||
+                       err.response.data?.message ||
+                       err.response.data ||
+                       `Server error: ${err.response.status}`;
+      } else if (err.request) {
+        errorMessage = 'Network error. Please check if the backend is running.';
+      }
+      setMessage(`${errorMessage}`);
     } finally {
       setIsSubmitting(false);
     }
@@ -61,7 +78,7 @@ const TransferMoney = () => {
               <form onSubmit={handleSubmit}>
                 <div className="mb-3">
                   <label className="form-label fw-semibold">
-                    <i className="bi bi-credit-card-2-front me-1"></i> Enter Account Number of Recipient
+                    <i className="bi bi-credit-card-2-front me-1"></i> Recipient Account Number
                   </label>
                   <input
                     type="text"
@@ -70,6 +87,22 @@ const TransferMoney = () => {
                     value={form.recipientAccountNumber}
                     onChange={handleChange}
                     placeholder="Enter recipient's account number"
+                    required
+                  />
+                </div>
+
+                <div className="mb-3">
+                  <label className="form-label fw-semibold">
+                    <i className="bi bi-lock me-1"></i> Your Account PIN
+                  </label>
+                  <input
+                    type="password"
+                    className="form-control"
+                    name="pin"
+                    value={form.pin}
+                    onChange={handleChange}
+                    placeholder="Enter your account PIN"
+                    maxLength="6"
                     required
                   />
                 </div>
@@ -88,27 +121,10 @@ const TransferMoney = () => {
                       onChange={handleChange}
                       placeholder="Enter amount to transfer"
                       min="1"
+                      step="0.01"
                       required
                     />
                   </div>
-                </div>
-
-                <div className="mb-3">
-                  <label className="form-label fw-semibold">
-                    <i className="bi bi-lock me-1"></i> PIN
-                  </label>
-                  <input
-                    type="password"
-                    className="form-control"
-                    name="pinNumber"
-                    value={form.pinNumber}
-                    onChange={handleChange}
-                    placeholder="Enter your PIN"
-                    maxLength="4"
-                    minLength="4"
-                    pattern="[0-9]{4}"
-                    required
-                  />
                 </div>
 
                 <div className="mb-3">
@@ -121,10 +137,10 @@ const TransferMoney = () => {
                     name="description"
                     value={form.description}
                     onChange={handleChange}
-                    placeholder="Enter description (optional)"
+                    placeholder="Description (optional)"
                   />
                 </div>
-                
+
                 <div className="d-grid gap-2">
                   <button
                     type="submit"
@@ -144,6 +160,12 @@ const TransferMoney = () => {
                   </button>
                 </div>
               </form>
+            </div>
+            <div className="card-footer bg-light py-3">
+              <small className="text-muted">
+                <i className="bi bi-info-circle me-1"></i>
+                Enter the correct recipient account number and your PIN.
+              </small>
             </div>
           </div>
         </div>

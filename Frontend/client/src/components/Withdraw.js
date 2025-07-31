@@ -3,40 +3,61 @@ import axios from 'axios';
 import 'bootstrap-icons/font/bootstrap-icons.css';
 
 const WithdrawMoney = () => {
+  // State for form fields
   const [form, setForm] = useState({
-    pinNumber: '',
+    pin: '',
     amount: '',
     description: '',
   });
 
+  // State for UI feedback
   const [message, setMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // Handle input changes
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
+  // Handle form submission
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setMessage('');
 
     try {
-      // Replace with your actual backend endpoint
-      await axios.post('http://localhost:8080/withdraw', form);
-      setMessage('✅ Money is withdrawn successfully!');
+      const withdrawRequest = {
+        pin: form.pin,
+        amount: parseFloat(form.amount),
+        description: form.description || 'Withdrawal transaction'
+      };
+
+      // Send withdraw request to backend
+      const response = await axios.post('http://localhost:8080/api/transactions/withdraw', withdrawRequest);
+
+      setMessage(`Money withdrawn successfully! Transaction ID: ${response.data.transactionId}`);
       setForm({
-        pinNumber: '',
+        pin: '',
         amount: '',
         description: '',
       });
     } catch (err) {
-      console.error(err);
-      setMessage('❌ Error withdrawing money.');
+      let errorMessage = 'Error withdrawing money.';
+      if (err.response) {
+        errorMessage = err.response.data?.error ||
+                       err.response.data?.message ||
+                       err.response.data ||
+                       `Server error: ${err.response.status}`;
+      } else if (err.request) {
+        errorMessage = 'Network error. Please check if the backend is running.';
+      }
+      setMessage(`${errorMessage}`);
     } finally {
       setIsSubmitting(false);
     }
   };
 
+  // Render the withdraw form
   return (
     <div className="container my-5">
       <div className="row justify-content-center">
@@ -44,7 +65,7 @@ const WithdrawMoney = () => {
           <div className="card shadow-lg border-0">
             <div className="card-header bg-danger text-white py-3">
               <h2 className="text-center mb-0 fw-bold">
-                <i className="bi bi-cash-stack me-2"></i>Withdraw Money
+                <i className="bi bi-cash me-2"></i>Withdraw Money
               </h2>
             </div>
 
@@ -59,19 +80,17 @@ const WithdrawMoney = () => {
               <form onSubmit={handleSubmit}>
                 <div className="mb-3">
                   <label className="form-label fw-semibold">
-                    <i className="bi bi-lock me-1"></i> PIN Number
+                    <i className="bi bi-lock me-1"></i> Account PIN
                   </label>
                   <input
                     type="password"
                     className="form-control"
-                    name="pinNumber"
-                    value={form.pinNumber}
+                    name="pin"
+                    value={form.pin}
                     onChange={handleChange}
-                    placeholder="Enter PIN number"
-                    maxLength="4"
-                    minLength="4"
-                    pattern="[0-9]{4}"
+                    placeholder="Enter your account PIN"
                     required
+                    maxLength="6"
                   />
                 </div>
 
@@ -87,8 +106,9 @@ const WithdrawMoney = () => {
                       name="amount"
                       value={form.amount}
                       onChange={handleChange}
-                      placeholder="Enter amount to withdraw"
+                      placeholder="Enter amount (e.g., 1000)"
                       min="1"
+                      step="0.01"
                       required
                     />
                   </div>
@@ -107,7 +127,7 @@ const WithdrawMoney = () => {
                     placeholder="Description (optional)"
                   />
                 </div>
-                
+
                 <div className="d-grid gap-2">
                   <button
                     type="submit"
@@ -121,12 +141,18 @@ const WithdrawMoney = () => {
                       </>
                     ) : (
                       <>
-                        <i className="bi bi-cash-stack me-2"></i>Withdraw Money
+                        <i className="bi bi-send me-2"></i>Withdraw Money
                       </>
                     )}
                   </button>
                 </div>
               </form>
+            </div>
+            <div className="card-footer bg-light py-3">
+              <small className="text-muted">
+                <i className="bi bi-info-circle me-1"></i>
+                Make sure you enter the correct PIN and have sufficient balance.
+              </small>
             </div>
           </div>
         </div>

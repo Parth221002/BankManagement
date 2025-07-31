@@ -17,8 +17,11 @@ public class User {
     private String username;
     private String password;
     private Double income;
-    private double amount;
+    // private double amount;
     private String role; // ADMIN or USER
-
+    private String customerType; // Individual or Business
+    private String govtId; // Government-issued ID  
+    private String phoneNo; // Phone number
+    private String address; // Address of the user
 
 }

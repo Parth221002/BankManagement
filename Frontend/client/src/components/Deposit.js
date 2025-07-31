@@ -1,45 +1,65 @@
+
+
 import React, { useState } from 'react';
 import axios from 'axios';
 import 'bootstrap-icons/font/bootstrap-icons.css';
 
 const DepositMoney = () => {
+  // State for form fields
   const [form, setForm] = useState({
-    accountNumber: '',
+    toAccountId: '',
     amount: '',
     description: '',
   });
 
+  // State for UI feedback
   const [message, setMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // Handle input changes
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
+  // Handle form submission
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
-
-
-    
+    setMessage('');
 
     try {
-      // Replace with your actual backend endpoint
-      await axios.post('http://localhost:8080/deposit', form);
-      setMessage('✅ Money deposited successfully!');
+      const depositRequest = {
+        toAccountId: parseInt(form.toAccountId),
+        amount: parseFloat(form.amount),
+        description: form.description || 'Deposit transaction'
+      };
+
+      // Send deposit request to backend
+      const response = await axios.post('http://localhost:8080/api/transactions/deposit', depositRequest);
+
+      setMessage(`Money deposited successfully! Transaction ID: ${response.data.transactionId}`);
       setForm({
-        accountNumber: '',
+        toAccountId: '',
         amount: '',
         description: '',
       });
     } catch (err) {
-      console.error(err);
-      setMessage('❌ Error depositing money.');
+      let errorMessage = 'Error depositing money.';
+      if (err.response) {
+        errorMessage = err.response.data?.error ||
+                       err.response.data?.message ||
+                       err.response.data ||
+                       `Server error: ${err.response.status}`;
+      } else if (err.request) {
+        errorMessage = 'Network error. Please check if the backend is running.';
+      }
+      setMessage(`${errorMessage}`);
     } finally {
       setIsSubmitting(false);
     }
   };
 
+  // Render the deposit form
   return (
     <div className="container my-5">
       <div className="row justify-content-center">
@@ -62,16 +82,17 @@ const DepositMoney = () => {
               <form onSubmit={handleSubmit}>
                 <div className="mb-3">
                   <label className="form-label fw-semibold">
-                    <i className="bi bi-credit-card-2-front me-1"></i> Account Number
+                    <i className="bi bi-credit-card-2-front me-1"></i> Account ID (To Deposit)
                   </label>
                   <input
-                    type="text"
+                    type="number"
                     className="form-control"
-                    name="accountNumber"
-                    value={form.accountNumber}
+                    name="toAccountId"
+                    value={form.toAccountId}
                     onChange={handleChange}
-                    placeholder="Enter account number"
+                    placeholder="Enter account ID (e.g., 1)"
                     required
+                    min="1"
                   />
                 </div>
 
@@ -87,7 +108,9 @@ const DepositMoney = () => {
                       name="amount"
                       value={form.amount}
                       onChange={handleChange}
-                      placeholder="Enter amount"
+                      placeholder="Enter amount (e.g., 1000)"
+                      min="1"
+                      step="0.01"
                       required
                     />
                   </div>
@@ -120,12 +143,18 @@ const DepositMoney = () => {
                       </>
                     ) : (
                       <>
-                        <i className="bi bi-send me-2"></i>Deposit
+                        <i className="bi bi-send me-2"></i>Deposit Money
                       </>
                     )}
                   </button>
                 </div>
               </form>
+            </div>
+            <div className="card-footer bg-light py-3">
+              <small className="text-muted">
+                <i className="bi bi-info-circle me-1"></i>
+                Make sure the account ID exists in the system before depositing.
+              </small>
             </div>
           </div>
         </div>

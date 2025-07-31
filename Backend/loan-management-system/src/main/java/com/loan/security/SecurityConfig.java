@@ -22,7 +22,10 @@ public class SecurityConfig {
         .csrf(csrf -> csrf.disable())
         .authorizeHttpRequests(auth -> auth
             .requestMatchers(
-                "/auth/**",                            // User login, registration
+                "/auth/**",
+                "/api/transactions/deposit",    
+                "/api/transactions/withdraw",
+                "/api/transactions/transfer",        // User login, registration
                 "/loan/apply",                         // Apply for loan
                 "/loan/all",                           // Get all loans (admin)
                 "/loan/{id}",                          // Get specific loan

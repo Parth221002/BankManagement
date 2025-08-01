@@ -5,10 +5,12 @@ const TransactionReport = () => {
   const [transactions, setTransactions] = useState([]);
   const [message, setMessage] = useState('');
   const [isLoading, setIsLoading] = useState(true);
+
   const fetchTransactions = async () => {
     setIsLoading(true);
     try {
-      const res = await axios.get('http://localhost:8080/transreport');
+      
+      const res = await axios.get('http://localhost:8080/api/transactions/all');
       setTransactions(res.data);
       setMessage('');
     } catch (err) {
@@ -70,9 +72,9 @@ const TransactionReport = () => {
                           <tr key={tx.transactionId}>
                             <td>{tx.transactionId}</td>
                             <td>{tx.transactionType}</td>
-                            <td>{tx.customerId}</td>
-                            <td>{tx.fromAccountId || '—'}</td>
-                            <td>{tx.toAccountId || '—'}</td>
+                            <td>{tx.user?.id || '—'}</td>
+                            <td>{tx.fromAccount?.id || '—'}</td>
+                            <td>{tx.toAccount?.id || '—'}</td>
                             <td>₹{tx.amount}</td>
                           </tr>
                         ))
@@ -105,4 +107,5 @@ const TransactionReport = () => {
     </div>
   );
 };
+
 export default TransactionReport;

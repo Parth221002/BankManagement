@@ -1,56 +1,65 @@
-import React, { useState } from 'react';
-import axios from 'axios';
+import React, { useState } from "react";
+import axios from "axios";
+
 const Register = () => {
-  const [user, setUser] = useState({
-    username: '',
-    password: '',
-    income: '',
-    role: '',
-    customerType: '',
-    govtId: '',
-    phoneNo: '',
-    address: '',
+  const [account, setAccount] = useState({
+    accountType: "",
+    pin: "",
+    balance: "",
+    startDate: "",
+    userId: ""
   });
   const [isLoading, setIsLoading] = useState(false);
-  const [message, setMessage] = useState({ text: '', type: '' });
+  const [message, setMessage] = useState({ text: "", type: "" });
+
   const handleChange = (e) => {
-    setUser({ ...user, [e.target.name]: e.target.value });
+    setAccount({ ...account, [e.target.name]: e.target.value });
   };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsLoading(true);
-    setMessage({ text: '', type: '' });
+    setMessage({ text: "", type: "" });
+
     try {
-      const res = await axios.post('http://localhost:8080/auth/register', {
-        ...user,
-        income: parseFloat(user.income),
-        amount: parseFloat(user.amount),
-        phoneNo: parseInt(user.phoneNo)
+      const payload = {
+        accountType: account.accountType,
+        pin: parseInt(account.pin),
+        balance: parseFloat(account.balance),
+        startDate: account.startDate,
+        user: {
+          id: parseInt(account.userId)
+        }
+      };
+
+      await axios.post("http://localhost:8080/account/register", payload, {
+        headers: { "Content-Type": "application/json" },
+        withCredentials: false
       });
+
       setMessage({
-        text: 'User registered successfully! Please login to continue.',
-        type: 'success'
+        text: "Account created successfully!",
+        type: "success"
       });
-      setUser({
-        username: '',
-        password: '',
-        income: '',
-        role: '',
-        customerType: '',
-        govtId: '',
-        phoneNo: '',
-        address: ''
+
+      setAccount({
+        accountType: "",
+        pin: "",
+        balance: "",
+        startDate: "",
+        userId: ""
       });
     } catch (err) {
       setMessage({
-        text: err.response?.data || 'Registration failed. Please try again.',
-        type: 'danger'
+        text: err.response?.data || "Account creation failed. Please try again.",
+        type: "danger"
       });
       console.error(err);
     } finally {
       setIsLoading(false);
     }
   };
+
   return (
     <div className="container my-5">
       <div className="row justify-content-center">
@@ -58,129 +67,74 @@ const Register = () => {
           <div className="card shadow border-0">
             <div className="card-header bg-primary text-white py-3">
               <h2 className="mb-0 fw-bold">
-                <i className="bi bi-person-plus me-2"></i>Register
+                <i className="bi bi-person-plus me-2"></i>Register into your Account
               </h2>
             </div>
             <div className="card-body p-4">
               {message.text && (
                 <div className={`alert alert-${message.type} d-flex align-items-center`}>
-                  <i className={`bi ${message.type === 'success' ? 'bi-check-circle' : 'bi-exclamation-triangle'} me-2`}></i>
+                  <i className={`bi ${message.type === "success" ? "bi-check-circle" : "bi-exclamation-triangle"} me-2`}></i>
                   {message.text}
                 </div>
               )}
               <form onSubmit={handleSubmit}>
-                {/* Username */}
                 <div className="mb-3">
-                  <label className="form-label fw-semibold">Username</label>
+                  <label className="form-label fw-semibold">User Id</label>
                   <input
                     type="text"
-                    name="username"
+                    name="userId"
                     className="form-control"
-                    value={user.username}
+                    value={account.userId}
                     onChange={handleChange}
                     required
                   />
                 </div>
-                {/* Password */}
                 <div className="mb-3">
-                  <label className="form-label fw-semibold">Password</label>
-                  <input
-                    type="password"
-                    name="password"
-                    className="form-control"
-                    value={user.password}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
-                {/* Income */}
-                <div className="mb-3">
-                  <label className="form-label fw-semibold">Income (Monthly)</label>
-                  <input
-                    type="number"
-                    name="income"
-                    className="form-control"
-                    value={user.income}
-                    onChange={handleChange}
-                    required
-                    min="0"
-                  />
-                </div>
-                {/* Role */}
-                <div className="mb-3">
-                  <label className="form-label fw-semibold">Role</label>
+                  <label className="form-label fw-semibold">Account Type</label>
                   <input
                     type="text"
-                    name="role"
+                    name="accountType"
                     className="form-control"
-                    value={user.role}
+                    value={account.accountType}
                     onChange={handleChange}
                     required
                   />
                 </div>
-                {/* Customer Type */}
                 <div className="mb-3">
-                  <label className="form-label fw-semibold">Customer Type</label>
+                  <label className="form-label fw-semibold">Balance</label>
                   <input
                     type="text"
-                    name="customerType"
+                    name="balance"
                     className="form-control"
-                    value={user.customerType}
+                    value={account.balance}
                     onChange={handleChange}
                     required
                   />
                 </div>
-                {/* Govt ID */}
                 <div className="mb-3">
-                  <label className="form-label fw-semibold">Government ID</label>
+                  <label className="form-label fw-semibold">Pin</label>
                   <input
                     type="text"
-                    name="govtId"
+                    name="pin"
                     className="form-control"
-                    value={user.govtId}
+                    value={account.pin}
                     onChange={handleChange}
                     required
                   />
                 </div>
-                {/* Phone Number */}
-                <div className="mb-3">
-                  <label className="form-label fw-semibold">Phone Number</label>
-                  <input
-                    type="tel"
-                    name="phoneNo"
+                <div className="mb-4">
+                  <label className="form-label fw-semibold">
+                    <i className="bi bi-calendar-event me-1"></i> Start Date
+                  </label>
+                  <input 
+                    type="date" 
+                    name="startDate"
                     className="form-control"
-                    value={user.phoneNo}
+                    value={account.startDate}
                     onChange={handleChange}
                     required
-                    pattern="[0-9]{10}"
-                    maxLength={10}
                   />
                 </div>
-                {/* Address */}
-                <div className="mb-3">
-                  <label className="form-label fw-semibold">Address</label>
-                  <textarea
-                    name="address"
-                    className="form-control"
-                    value={user.address}
-                    onChange={handleChange}
-                    required
-                    rows="2"
-                  ></textarea>
-                </div>
-                {/* Amount */}
-                {/* <div className="mb-4">
-                  <label className="form-label fw-semibold">Loan Amount Required</label>
-                  <input
-                    type="number"
-                    name="amount"
-                    className="form-control"
-                    value={user.amount}
-                    onChange={handleChange}
-                    required
-                    min="0"
-                  />
-                </div> */}
                 <button
                   type="submit"
                   className="btn btn-primary py-2 fw-semibold w-100"
@@ -209,4 +163,5 @@ const Register = () => {
     </div>
   );
 };
+
 export default Register;

@@ -27,6 +27,9 @@ const DepositMoney = () => {
     setIsSubmitting(true);
     setMessage('');
 
+
+    
+
     try {
       const depositRequest = {
         toAccountId: parseInt(form.toAccountId),
@@ -37,7 +40,7 @@ const DepositMoney = () => {
       // Send deposit request to backend
       const response = await axios.post('http://localhost:8080/api/transactions/deposit', depositRequest);
 
-      setMessage(`Money deposited successfully! Transaction ID: ${response.data.transactionId}`);
+      setMessage(`✅ Money deposited successfully! Transaction ID: ${response.data.transactionId}`);
       setForm({
         toAccountId: '',
         amount: '',

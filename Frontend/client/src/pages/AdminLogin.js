@@ -15,6 +15,20 @@ const AdminLogin = () => {
     if (username === 'admin' && password === 'admin') {
       localStorage.setItem('isAdmin', 'true');
       navigate('/admin');
+    } 
+    else if (username === 'clerk' && password === 'clerk') {
+      localStorage.setItem('isClerk', 'true');
+      navigate('/clerk');
+    }
+    else if (username === 'branchmanager' && password === 'branchmanager') {
+      localStorage.setItem('isBranchmanager', 'true');
+      navigate('/branchmanager');
+    }else {
+      setError('Invalid credentials');
+    }
+    if (username === 'admin1' && password === 'admin1') {
+      localStorage.setItem('isAdmin1', 'true');
+      navigate('/admin1');
     } else {
       setError('Invalid credentials');
     }

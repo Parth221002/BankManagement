@@ -15,13 +15,41 @@ const LoanApplication = () => {
   const [file, setFile] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // const handleChange = (e) => {
+  //   setForm({ ...form, [e.target.name]: e.target.value });
+  // };
+
+  // const handleFileChange = (e) => {
+  //   setDocument(e.target.files[0]);
+  // };
+
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
-  };
+    const { name, value } = e.target;
+
+    if (name === 'email') {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(value)) {
+        setMessage('❌ Invalid email format.');
+      } else {
+        setMessage('');
+      }
+    }
+
+      setForm({ ...form, [name]: value });
+    };
 
   const handleFileChange = (e) => {
-    setDocument(e.target.files[0]);
+    const selectedFile = e.target.files[0];
+
+    if (selectedFile && selectedFile.type !== 'application/pdf') {
+      setMessage('❌ Only PDF files are allowed.');
+      setFile(null);
+    } else {
+      setMessage('');
+      setFile(selectedFile);
+    }
   };
+
 
   const handleSubmit = async (e) => {
   e.preventDefault();
@@ -152,7 +180,9 @@ const LoanApplication = () => {
                   <input
                     type="file"
                     className="form-control"
-                    onChange={(e) => setFile(e.target.files[0])}
+                    // onChange={(e) => setFile(e.target.files[0])}
+                    onChange={handleFileChange}
+                    accept="application/pdf"
                     required
                   />
                   <div className="form-text text-muted">

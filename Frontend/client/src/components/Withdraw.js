@@ -35,7 +35,7 @@ const WithdrawMoney = () => {
       // Send withdraw request to backend
       const response = await axios.post('http://localhost:8080/api/transactions/withdraw', withdrawRequest);
 
-      setMessage(`Money withdrawn successfully! Transaction ID: ${response.data.transactionId}`);
+      setMessage(`✅ Money withdrawn successfully! Transaction ID: ${response.data.transactionId}`);
       setForm({
         pin: '',
         amount: '',
@@ -127,7 +127,6 @@ const WithdrawMoney = () => {
                     placeholder="Description (optional)"
                   />
                 </div>
-
                 <div className="d-grid gap-2">
                   <button
                     type="submit"

@@ -5,6 +5,7 @@ import axios from 'axios';
 import RepaymentGenerator from '../components/RepaymentGenerator';
 import 'bootstrap-icons/font/bootstrap-icons.css';
 import InterestCalculator from '../components/InterestCalculator'; // Adjust path if necessary
+import RepaymentDisplay from '../components/RepaymentDisplay'; // Adjust path if necessary
 
 
 const AdminPanel = () => {
@@ -228,11 +229,13 @@ const AdminPanel = () => {
                                   <i className="bi bi-calendar-event me-2"></i>
                                   Repayment Schedule Viewer
                                 </h5>
-                                <RepaymentGenerator 
+                                {/* <RepaymentGenerator 
                                   loanId={loan.id}
                                   loanAmount={loan.loanAmount}
                                   saveToDB={false} // Only fetch and show, don't save
-                                />
+                                /> */}
+                                <RepaymentDisplay loanId={loan.id} />
+
                               </div>
                             </td>
                           </tr>

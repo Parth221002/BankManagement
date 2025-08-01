@@ -33,7 +33,7 @@ const TransferMoney = () => {
       // Send transfer request to backend
       const response = await axios.post('http://localhost:8080/api/transactions/transfer', transferRequest);
 
-      setMessage(`Money transferred successfully! Transaction ID: ${response.data.transactionId}`);
+      setMessage(`✅ Money transferred successfully! Transaction ID: ${response.data.transactionId}`);
       setForm({
         recipientAccountNumber: '',
         pin: '',
